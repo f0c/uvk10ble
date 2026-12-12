@@ -493,3 +493,7 @@
 "Fixed Pos (9-19)" = "Posición fija (9-19)";
 "Auto Reply / Comment (9-29)" = "Respuesta automática / comentario (9-29)";
 "RX Filter (9-28)" = "Filtro de recepción (9-28)";
+
+/* Credits */
+"致谢" = "Agradecimientos";
+"APRS 图标来自 aprs-symbols，由 Heikki Hannikainen (OH7LZB) 及其他作者绘制，按各图标自己的许可使用（主要是 CC BY-SA 2.0 和公有领域，详见该项目的 COPYRIGHT.md）。" = "Símbolos APRS de aprs-symbols, de Heikki Hannikainen (OH7LZB) y otros autores, usados según la licencia de cada símbolo (sobre todo CC BY-SA 2.0 y dominio público; véase el COPYRIGHT.md del proyecto).";

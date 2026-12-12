@@ -497,6 +497,18 @@ struct SettingsTabView: View {
                         }
                     }
                 }
+
+                // 9. 致谢（APRS 图标素材出处）
+                Section {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("APRS 图标来自 aprs-symbols，由 Heikki Hannikainen (OH7LZB) 及其他作者绘制，按各图标自己的许可使用（主要是 CC BY-SA 2.0 和公有领域，详见该项目的 COPYRIGHT.md）。")
+                            .font(.footnote)
+                        Link("github.com/hessu/aprs-symbols", destination: URL(string: "https://github.com/hessu/aprs-symbols")!)
+                            .font(.footnote)
+                    }
+                } header: {
+                    Text("致谢")
+                }
             }
             .navigationTitle("电台设置")
             .navigationBarTitleDisplayMode(.inline)

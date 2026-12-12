@@ -493,3 +493,7 @@
 "Fixed Pos (9-19)" = "固定位置 (9-19)";
 "Auto Reply / Comment (9-29)" = "自動回覆 / 註解 (9-29)";
 "RX Filter (9-28)" = "接收過濾 (9-28)";
+
+/* Credits */
+"致谢" = "致謝";
+"APRS 图标来自 aprs-symbols，由 Heikki Hannikainen (OH7LZB) 及其他作者绘制，按各图标自己的许可使用（主要是 CC BY-SA 2.0 和公有领域，详见该项目的 COPYRIGHT.md）。" = "APRS 圖示來自 aprs-symbols，由 Heikki Hannikainen (OH7LZB) 及其他作者繪製，依各圖示自己的授權使用（主要是 CC BY-SA 2.0 與公有領域，詳見該專案的 COPYRIGHT.md）。";

@@ -95,3 +95,7 @@ UVK10BLE/
 - **App Store Release Guide**: [RELEASE.md](RELEASE.md)
 - **Support & Privacy Policy (6 Languages)**: [docs/support.html](docs/support.html) · [docs/privacy.html](docs/privacy.html)
 - **License**: Released under the [MIT License](LICENSE).
+
+## Credits
+
+APRS symbols: [aprs-symbols](https://github.com/hessu/aprs-symbols) by Heikki Hannikainen (OH7LZB) and other authors, used under each symbol's own license (mostly CC BY-SA 2.0 and public domain; see the project's COPYRIGHT.md). The sheets are shipped unchanged in `UVK10BLE/aprs-symbols-*.png`.

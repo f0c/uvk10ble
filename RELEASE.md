@@ -1,6 +1,6 @@
-# UV-K10 Pro — App Store Release & Submission Guide
+# BLE Asst for UV-K10 Pro — App Store Release & Submission Guide
 
-This document contains the complete **Apple App Store Connect** metadata, compliance declarations, privacy nutrition labels, review notes, hardware verification checklist, and Xcode Archive/TestFlight submission workflow for **UV-K10 Pro** (`com.haow.uvk10ble`).
+This document contains the complete **Apple App Store Connect** metadata, compliance declarations, privacy nutrition labels, review notes, hardware verification checklist, and Xcode Archive/TestFlight submission workflow for **BLE Asst for UV-K10 Pro** (home screen name `UVK10 BLE`, `com.haow.uvk10ble`).
 
 ---
 
@@ -8,11 +8,11 @@ This document contains the complete **Apple App Store Connect** metadata, compli
 
 | Field | Value |
 |---|---|
-| **Display Name (`CFBundleDisplayName`)** | `UV-K10 Pro` |
+| **Display Name (`CFBundleDisplayName`)** | `UVK10 BLE` |
 | **Bundle Name (`CFBundleName`)** | `UVK10 BLE` |
 | **Bundle Identifier** | `com.haow.uvk10ble` |
-| **Version (`MARKETING_VERSION`)** | `1.0.0` |
-| **Build (`CURRENT_PROJECT_VERSION`)** | `3` *(increment for every App Store Connect upload)* |
+| **Version (`MARKETING_VERSION`)** | `1.1` |
+| **Build (`CURRENT_PROJECT_VERSION`)** | `4` *(increment for every App Store Connect upload)* |
 | **Development Team** | `SPL832P6J9` |
 | **Deployment Target** | `iOS 16.0` (iPhone, Portrait) |
 | **Primary Language** | English (U.S.) |
@@ -27,7 +27,7 @@ This document contains the complete **Apple App Store Connect** metadata, compli
 ### 2.1 English (U.S.) — Primary Storefront
 
 - **App Name** *(max 30 chars)*:
-  `UV-K10 Pro`
+  `BLE Asst for UV-K10 Pro`
 - **Subtitle** *(max 30 chars)*:
   `BLE Radio, APRS & Satellite`
 - **Promotional Text** *(max 170 chars — editable without new build)*:
@@ -35,7 +35,7 @@ This document contains the complete **Apple App Store Connect** metadata, compli
 - **Keywords** *(max 100 chars, comma-separated, no spaces after commas)*:
   `ham radio,aprs,amateur radio,ble,transceiver,satellite,doppler,vhf,uhf,walkie talkie,k10,programming`
 - **Description** *(max 4,000 chars)*:
-  > **UV-K10 Pro** is a native iOS Bluetooth Low Energy (BLE) companion app designed for the Quansheng UV-K10 Pro handheld amateur radio transceiver (stock firmware v8.02.16).
+  > **BLE Asst for UV-K10 Pro** (UVK10 BLE on the Home Screen) is a native iOS Bluetooth Low Energy (BLE) companion app designed for the Quansheng UV-K10 Pro handheld amateur radio transceiver (stock firmware v8.02.16).
   >
   > **Live Radio Dashboard**
   > • View real-time VFO A/B frequency, channel mode, and dual-watch status over BLE.
@@ -59,6 +59,18 @@ This document contains the complete **Apple App Store Connect** metadata, compli
   > • Built-in write protection blocks writes to calibration, Si4732 patch, device info, and OTA regions.
   >
   > **Note:** Wireless radio programming and RF APRS require a Quansheng UV-K10 Pro transceiver with Bluetooth enabled. APRS-IS map monitoring, satellite pass prediction, and offline channel/settings editing work without hardware connected.
+- **What's New in Version 1.1**:
+  > • Settings are fully translated in all six languages, including side-key actions and option names.
+  > • Channel names, the welcome text and APRS comments in Chinese or Japanese are now written safely: they are cut to fit their field instead of spilling into the next one.
+  > • "Write all channels" writes each channel to its own slot, also when the list has gaps (for example CH-1 and CH-50 only).
+  > • CSV import keeps SSB and CW channels.
+  > • More reliable Bluetooth: every frame from the radio is checked, packets are handled in order, and a transfer stops right away when the radio disconnects or you cancel.
+  > • The app only writes channels, channel bands, settings and APRS settings; every other memory area of the radio is protected.
+  > • Turning iGate off no longer clears the APRS map.
+  > • Satellite data updates report an error when the server does not answer correctly.
+  > • Removed three settings that had no effect; map pins follow light and dark mode.
+  > • New name on the Home Screen: UVK10 BLE.
+
 - **What's New in Version 1.0.0**:
   > Initial release of UV-K10 Pro for stock firmware v8.02.16:
   > • Live BLE dashboard with VFO A/B status and one-tap Time & BT Location sync.
@@ -70,15 +82,26 @@ This document contains the complete **Apple App Store Connect** metadata, compli
 ### 2.2 简体中文 (`zh-Hans`) — Localized Storefront
 
 - **App 名称** *(≤ 30 字符)*:
-  `UV-K10 Pro`
+  `BLE Asst for UV-K10 Pro`
 - **副标题** *(≤ 30 字符)*:
   `蓝牙写频、APRS 与卫星追踪`
 - **宣传文本** *(≤ 170 字符)*:
   `通过蓝牙无线读写频道与完整设置，实时查看双段状态，一键同步时间与蓝牙定位，并集成 APRS 地图与业余卫星多普勒预报。`
 - **关键词** *(≤ 100 字符)*:
   `业余无线电,对讲机,写频,APRS,卫星,多普勒,蓝牙,UVK10,泉盛,电台,手台,定位`
+- **版本 1.1 新内容**:
+  > • 设置页 6 种语言全部翻译，包括侧键功能和各项选项名称。
+  > • 中文、日文的信道名、开机标语和 APRS 注释写入更安全：超长时按字段截断，不会挤占相邻数据。
+  > • 「批量写入信道」在信道不连续时（例如只有 CH-1 和 CH-50）也会写到各自的位置。
+  > • 导入 CSV 时保留 SSB 和 CW 信道。
+  > • 蓝牙更可靠：校验电台发来的每一帧，按顺序处理数据包，电台断开或手动取消时立即停止传输。
+  > • App 只写信道、信道频段、设置和 APRS 设置，电台其他存储区域一律受保护。
+  > • 关闭 iGate 不再清空 APRS 地图。
+  > • 卫星轨道数据更新失败时会如实提示。
+  > • 删除了三个不起作用的设置项；地图图标随浅色、深色模式切换。
+  > • 主屏幕名称改为 UVK10 BLE。
 - **描述**:
-  > **UV-K10 Pro** 是专为泉盛 UV-K10 Pro 业余无线电手台（原厂固件 v8.02.16）打造的原生 iOS 低功耗蓝牙（BLE）伴侣应用。
+  > **BLE Asst for UV-K10 Pro**（主屏幕名称 UVK10 BLE）是专为泉盛 UV-K10 Pro 业余无线电手台（原厂固件 v8.02.16）打造的原生 iOS 低功耗蓝牙（BLE）伴侣应用。
   >
   > **实时电台面板**
   > • 实时查看 A/B 双频频率、VFO/频道模式与双守候状态。
@@ -105,7 +128,7 @@ This document contains the complete **Apple App Store Connect** metadata, compli
 
 ### 3.1 App Review Information (Copy into App Store Connect → App Review Notes)
 > **Hardware Companion Note (Guideline 2.1 / 2.5):**
-> UV-K10 Pro is a BLE companion app for the Quansheng UV-K10 Pro handheld amateur radio transceiver.
+> BLE Asst for UV-K10 Pro is a BLE companion app for the Quansheng UV-K10 Pro handheld amateur radio transceiver.
 >
 > **How to test without physical radio hardware:**
 > 1. **Map / APRS Tab**: Connects to public read-only APRS-IS servers to display live amateur radio stations on Apple Maps with standard APRS symbols, age filtering, and packet monitoring.
@@ -165,7 +188,7 @@ Run on a physical iPhone + UV-K10 Pro (`v8.02.16`) before archiving:
 2. **Open Project & Verify Signing**:
    - Open `/Users/haowang/radio/UVK10BLE/UVK10BLE.xcodeproj` in Xcode.
    - Select Target `UVK10BLE` → **Signing & Capabilities**: verify Team `SPL832P6J9`, Bundle ID `com.haow.uvk10ble`, and Background Mode `Uses Bluetooth LE accessories`.
-   - Confirm `Version` (`1.0.0`) and increment `Build` (currently `3`) under **General → Identity**.
+   - Confirm `Version` (`1.1`) and increment `Build` (currently `4`) under **General → Identity**.
 3. **Archive & Upload**:
    - Select destination **Any iOS Device (arm64)**.
    - Click **Product → Archive**.

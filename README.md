@@ -1,4 +1,4 @@
-# UV-K10 Pro (`UVK10 BLE`)
+# BLE Asst for UV-K10 Pro (`UVK10 BLE`)
 
 Native iOS 16+ SwiftUI & UIKit Bluetooth Low Energy (BLE) companion app for the **Quansheng UV-K10 Pro** handheld amateur radio transceiver (stock firmware `v8.02.16`).
 

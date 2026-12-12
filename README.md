@@ -13,7 +13,7 @@ Native iOS 16+ SwiftUI & UIKit Bluetooth Low Energy (BLE) companion app for the 
 - Live AX.25 packet monitor, position beaconing, and APRS messaging over BLE.
 
 ### 2. Amateur Satellites & Doppler
-- Onboard SGP4 pass predictor with 18-hour upcoming pass lists and full horizon-to-horizon (`0°` AOS/LOS) ground track previews.
+- Onboard pass predictor (Kepler elements with J2 secular perturbations from CelesTrak TLEs, no drag term: refresh the TLEs every few days) with 18-hour upcoming pass lists and full horizon-to-horizon (`0°` AOS/LOS) ground track previews.
 - One-tap 5-step Doppler memory channel generation (`CH-991`–`CH-995`) for all supported satellites, including ISS SSTV, with automatic band-attribute updates and radio reboot.
 
 ### 3. Radio Dashboard
@@ -44,8 +44,12 @@ Native iOS 16+ SwiftUI & UIKit Bluetooth Low Energy (BLE) companion app for the 
 | `0x01E000`–`0x01E0FF` | APRS Configuration (`256` B) | Read / Write (preserves unmapped bytes) |
 | `0x020000`–`0x020FFF` | Factory Calibration Sector (4 KB) | **Strictly Read-Only (write blocked)** |
 | `0x022000`–`0x025FFF` | APRS RX Log (64 × 256 B) | Read-Only |
-| `0x0A0000+` | Si4732 SSB Patch | **Write Blocked** |
+| `0x0A0000`–`0x0A5FFF` | Si4732 SSB Patch | **Write Blocked** |
 | `0x1FF000+` | Device Info & Serial | **Write Blocked** |
+
+The app only writes the four Read / Write regions above: `writeFlash` refuses
+any other address (VFO state, calibration, APRS log, the SSB patch, device info
+and everything else).
 
 - Factory-test commands (`0x02D7` / `0x02DF`) are completely excluded to prevent locking the radio in test mode.
 - The PhyPlus BLE OTA service (`5833FF01-...`) is strictly ignored; all communication uses the transparent UART service `0xFF12` (`FFF2` write / `FFF3` notify).
@@ -79,7 +83,7 @@ UVK10BLE/
     ├── UVK10BLEApp.swift     # App entry point & 5-tab navigation
     ├── Info.plist            # BLE & Location permissions, bluetooth-central mode
     ├── Models/               # BLE protocol framing, Flash memory map, AX.25/APRS codec
-    ├── Services/             # CoreBluetooth manager, RadioStore, APRS-IS, SGP4, Backup, L10n
+    ├── Services/             # CoreBluetooth manager, RadioStore, APRS-IS, orbit model, Backup, L10n
     ├── Views/                # SwiftUI tabs & native MKMapView wrapper
     └── *.lproj/              # en, zh-Hans, zh-Hant, ja, fr, es localizations
 ```

@@ -63,7 +63,9 @@ final class RadioStore: ObservableObject {
     @Published var igateEnabled: Bool = UserDefaults.standard.bool(forKey: "k10_igate_enabled") {
         didSet {
             UserDefaults.standard.set(igateEnabled, forKey: "k10_igate_enabled")
-            if igateEnabled { connectIgate() } else { aprsIs.disconnect() }
+            // The same APRS-IS link feeds the map: switching gating off keeps it
+            // (packets are only gated while igateEnabled, see the RX path).
+            if igateEnabled { connectIgate() }
         }
     }
     @Published var igateCallsign: String = UserDefaults.standard.string(forKey: "k10_igate_callsign") ?? "" {
@@ -496,19 +498,37 @@ final class RadioStore: ObservableObject {
         statusBanner = L10n.fmt("正在批量写入 %d 个频道…", channels.count)
         defer { isBusy = false }
 
-        let sorted = channels.sorted(by: { $0.index < $1.index })
-        var payload = Data(capacity: sorted.count * K10MemoryMap.channelRecordSize)
-        var attrBuf = Data(capacity: sorted.count)
+        // One entry per slot (the last edit wins), then runs of consecutive
+        // slots: each run is written at its own address, so a sparse list
+        // (CH-1 and CH-50 only) never lands CH-50 in CH-2's record.
+        var bySlot: [Int: K10Channel] = [:]
+        for ch in channels where ch.index >= 0 && ch.index < K10MemoryMap.maxChannels { bySlot[ch.index] = ch }
+        let sorted = bySlot.values.sorted(by: { $0.index < $1.index })
+        var runs: [[K10Channel]] = []
         for ch in sorted {
-            payload.append(ch.encode())
-            attrBuf.append(ch.attrByte)
+            if let last = runs.last?.last, last.index + 1 == ch.index { runs[runs.count - 1].append(ch) }
+            else { runs.append([ch]) }
         }
+        let total = Double(max(1, sorted.count))
+        var done = 0
         do {
-            try await ble.writeFlash(address: K10MemoryMap.channelsBase, data: payload) { p in
-                Task { @MainActor in self.progress = p * 0.85 }
-            }
-            try await ble.writeFlash(address: K10MemoryMap.channelAttrBase, data: attrBuf) { p in
-                Task { @MainActor in self.progress = 0.85 + p * 0.15 }
+            for run in runs {
+                let start = run[0].index
+                var payload = Data(capacity: run.count * K10MemoryMap.channelRecordSize)
+                var attrBuf = Data(capacity: run.count)
+                for ch in run {
+                    payload.append(ch.encode())
+                    attrBuf.append(ch.attrByte)
+                }
+                let base = Double(done) / total, span = Double(run.count) / total
+                try await ble.writeFlash(address: K10MemoryMap.channelsBase + UInt32(start * K10MemoryMap.channelRecordSize),
+                                         data: payload) { p in
+                    Task { @MainActor in self.progress = base + span * p * 0.85 }
+                }
+                try await ble.writeFlash(address: K10MemoryMap.channelAttrBase + UInt32(start), data: attrBuf) { p in
+                    Task { @MainActor in self.progress = base + span * (0.85 + p * 0.15) }
+                }
+                done += run.count
             }
             try? await Task.sleep(nanoseconds: 200_000_000)
             try? await ble.rebootRadio()

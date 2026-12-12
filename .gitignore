@@ -26,3 +26,6 @@ xcuserdata/
 # Stray local scratch binaries / backups
 /K10Protocol
 *.bin
+
+# stray host build of the protocol test
+/K10Protocol

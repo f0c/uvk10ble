@@ -187,8 +187,14 @@ final class AprsIsClient: ObservableObject {
         keepaliveTimer = nil
         conn?.cancel()
         conn = nil
+        pathMonitor?.cancel()
+        pathMonitor = nil
         state = .off
         verified = false
+    }
+
+    deinit {
+        pathMonitor?.cancel()
     }
 
     private func sendLogin() {

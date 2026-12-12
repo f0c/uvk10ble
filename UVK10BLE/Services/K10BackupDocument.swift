@@ -117,10 +117,11 @@ enum K10BackupCodec {
                 ch.bandwidth = cols[8].contains("12") ? .narrow : .wide
             }
             if cols.count > 9 {
-                switch cols[9].uppercased() {
-                case "AM":  ch.modulation = .am
-                case "USB": ch.modulation = .usb
-                default:    ch.modulation = .fm
+                switch cols[9].trimmingCharacters(in: .whitespaces).uppercased() {
+                case "AM":                      ch.modulation = .am
+                case "SSB", "USB", "LSB":       ch.modulation = .usb   // export writes "SSB"
+                case "CW":                      ch.modulation = .cw
+                default:                        ch.modulation = .fm
                 }
             }
             out.append(ch)

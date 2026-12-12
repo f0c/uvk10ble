@@ -1,6 +1,6 @@
 # UV-K10 Pro — App Store Release & Submission Guide
 
-This document contains the complete **Apple App Store Connect** metadata, compliance declarations, privacy nutrition labels, review notes, hardware verification checklist, and Xcode Archive/TestFlight submission workflow for **UV-K10 Pro** (`com.gowhan.uvk10ble`).
+This document contains the complete **Apple App Store Connect** metadata, compliance declarations, privacy nutrition labels, review notes, hardware verification checklist, and Xcode Archive/TestFlight submission workflow for **UV-K10 Pro** (`com.haow.uvk10ble`).
 
 ---
 
@@ -10,9 +10,9 @@ This document contains the complete **Apple App Store Connect** metadata, compli
 |---|---|
 | **Display Name (`CFBundleDisplayName`)** | `UV-K10 Pro` |
 | **Bundle Name (`CFBundleName`)** | `UVK10 BLE` |
-| **Bundle Identifier** | `com.gowhan.uvk10ble` |
+| **Bundle Identifier** | `com.haow.uvk10ble` |
 | **Version (`MARKETING_VERSION`)** | `1.0.0` |
-| **Build (`CURRENT_PROJECT_VERSION`)** | `1` *(increment for every App Store Connect upload)* |
+| **Build (`CURRENT_PROJECT_VERSION`)** | `3` *(increment for every App Store Connect upload)* |
 | **Development Team** | `SPL832P6J9` |
 | **Deployment Target** | `iOS 16.0` (iPhone, Portrait) |
 | **Primary Language** | English (U.S.) |
@@ -51,7 +51,7 @@ This document contains the complete **Apple App Store Connect** metadata, compli
   > • Monitor live AX.25 packets, send position beacons, and exchange APRS messages over BLE.
   >
   > **Amateur Satellite Tracking & Doppler**
-  > • Predict 18-hour amateur satellite passes using an onboard SGP4 engine and preview full horizon-to-horizon ground tracks.
+  > • Predict 18-hour amateur satellite passes using an onboard orbit model (Kepler elements with J2 secular perturbations, from CelesTrak TLEs) and preview full horizon-to-horizon ground tracks.
   > • Generate and write 5-step Doppler memory channels (CH-991 to CH-995) for all supported satellites, including ISS SSTV.
   >
   > **Read-Only Hardware Backup & Safety**
@@ -92,7 +92,7 @@ This document contains the complete **Apple App Store Connect** metadata, compli
   > • 基于原生地图渲染标准 APRS 图标，支持 APRS-IS 本地缓存、时间窗口过滤与实时数据包监听及消息收发。
   >
   > **业余卫星预报与多普勒写频**
-  > • 内置 SGP4 轨道引擎，提供未来 18 小时过境预报与完整地面轨迹预览，支持一键写入 5 步多普勒频道（CH-991～CH-995，含 ISS SSTV）。
+  > • 内置轨道模型（开普勒根数加 J2 长期摄动，用 CelesTrak 两行根数），提供未来 18 小时过境预报与完整地面轨迹预览，支持一键写入 5 步多普勒频道（CH-991～CH-995，含 ISS SSTV）。
   >
   > **只读备份与硬件安全保护**
   > • 支持只读备份 4 KB 出厂校准区（含 SHA-256 校验）与 2 MB 整片外置 Flash，严格禁止写入校准区、设备信息区及 OTA 通道。
@@ -138,7 +138,7 @@ This document contains the complete **Apple App Store Connect** metadata, compli
   - Does your app use encryption? → **Yes** (standard HTTPS/TLS via Apple `URLSession` for TLE downloads and standard iOS APIs) → Qualifies for **Standard / Exempt Encryption** (`ITSAppUsesNonExemptEncryption = NO` can be added to `Info.plist` to skip the prompt on every TestFlight build).
 - **Age Rating**: **4+** (no objectionable content, no gambling, no user-generated unmoderated social feed beyond standard amateur radio APRS telemetry).
 - **Required Screenshots** (App Store Connect):
-  - **iPhone 6.9" Display** (`1320 × 2868` or `1290 × 2796` px, Portrait) — minimum 3, recommended 5 screenshots showing: (1) Radio Home with VFO A/B, battery & RSSI, (2) APRS Map with stations, (3) Satellite Pass & Ground Track, (4) Channel Editor, (5) Radio & APRS Settings.
+  - **iPhone 6.9" Display** (`1320 × 2868` or `1290 × 2796` px, Portrait) — minimum 3, recommended 5 screenshots showing: (1) Radio Home with VFO A/B, (2) APRS Map with stations, (3) Satellite Pass & Ground Track, (4) Channel Editor, (5) Radio & APRS Settings.
 
 ---
 
@@ -146,7 +146,7 @@ This document contains the complete **Apple App Store Connect** metadata, compli
 
 Run on a physical iPhone + UV-K10 Pro (`v8.02.16`) before archiving:
 - [ ] Fresh install: Bluetooth & Location permission prompts appear cleanly in English (and match system/app language).
-- [ ] Radio Home: Live VFO A/B, **Battery Voltage (`0x02D1`)**, and **RSSI / S-Meter (`0x02CF`)** update automatically without freezing or entering factory test mode.
+- [ ] Radio Home: VFO A/B and dual watch refresh without freezing or entering factory test mode (the stock firmware does not answer battery `0x02D1` / RSSI `0x02CF` over BLE, so neither is shown).
 - [ ] Sync Time & Location (`0x02BC`): Radio clock updates, bottom-left BT GPS icon appears, and Menu `9-19` Fixed Position remains untouched.
 - [ ] Channels: Read channels, edit `CH-001` frequency/name, write back → radio reboots automatically (`0x05DD`) and switches to the updated `CH-001`.
 - [ ] Settings: Read Settings & APRS (`0x013000` / `0x01E000`), confirm values match the radio menu, modify a setting, write & reboot → verify persistence.
@@ -164,8 +164,8 @@ Run on a physical iPhone + UV-K10 Pro (`v8.02.16`) before archiving:
    ```
 2. **Open Project & Verify Signing**:
    - Open `/Users/haowang/radio/UVK10BLE/UVK10BLE.xcodeproj` in Xcode.
-   - Select Target `UVK10BLE` → **Signing & Capabilities**: verify Team `SPL832P6J9`, Bundle ID `com.gowhan.uvk10ble`, and Background Mode `Uses Bluetooth LE accessories`.
-   - Confirm `Version` (`1.0.0`) and increment `Build` (`1`, `2`, ...) under **General → Identity**.
+   - Select Target `UVK10BLE` → **Signing & Capabilities**: verify Team `SPL832P6J9`, Bundle ID `com.haow.uvk10ble`, and Background Mode `Uses Bluetooth LE accessories`.
+   - Confirm `Version` (`1.0.0`) and increment `Build` (currently `3`) under **General → Identity**.
 3. **Archive & Upload**:
    - Select destination **Any iOS Device (arm64)**.
    - Click **Product → Archive**.

@@ -167,38 +167,38 @@ struct SettingsTabView: View {
                     Toggle("Auto Keypad Lock (1-5 AUTOLK)", isOn: $store.stockSettings.autoKeyLock)
                     Stepper(L10n.fmt("MIC Gain (1-6 MIC): %d", store.stockSettings.micGain + 1), value: $store.stockSettings.micGain, in: 0...4)
                     Picker("Power-On Display (1-7 PONMSG)", selection: $store.stockSettings.powerOnDisplay) {
-                        ForEach(K10PowerOnDisplay.allCases) { m in Text(m.label).tag(m) }
+                        ForEach(K10PowerOnDisplay.allCases) { m in Text(LocalizedStringKey(m.label)).tag(m) }
                     }
                     Stepper(L10n.fmt("Menu Timeout (1-8): %ds", store.stockSettings.menuTimeoutSec), value: $store.stockSettings.menuTimeoutSec, in: 8...200, step: 4)
 
                     Picker("Side Key 1 Short (1-9)", selection: $store.stockSettings.sideKey1Short) {
                         ForEach(0..<K10StockSettings.sideKeyNames.count, id: \.self) { i in
-                            Text(K10StockSettings.sideKeyNames[i]).tag(i)
+                            Text(LocalizedStringKey(K10StockSettings.sideKeyNames[i])).tag(i)
                         }
                     }
                     Picker("Side Key 1 Long (1-10)", selection: $store.stockSettings.sideKey1Long) {
                         ForEach(0..<K10StockSettings.sideKeyNames.count, id: \.self) { i in
-                            Text(K10StockSettings.sideKeyNames[i]).tag(i)
+                            Text(LocalizedStringKey(K10StockSettings.sideKeyNames[i])).tag(i)
                         }
                     }
                     Picker("Side Key 2 Short (1-11)", selection: $store.stockSettings.sideKey2Short) {
                         ForEach(0..<K10StockSettings.sideKeyNames.count, id: \.self) { i in
-                            Text(K10StockSettings.sideKeyNames[i]).tag(i)
+                            Text(LocalizedStringKey(K10StockSettings.sideKeyNames[i])).tag(i)
                         }
                     }
                     Picker("Side Key 2 Long (1-12)", selection: $store.stockSettings.sideKey2Long) {
                         ForEach(0..<K10StockSettings.sideKeyNames.count, id: \.self) { i in
-                            Text(K10StockSettings.sideKeyNames[i]).tag(i)
+                            Text(LocalizedStringKey(K10StockSettings.sideKeyNames[i])).tag(i)
                         }
                     }
                     Picker("Side Key 3 Short (1-13)", selection: $store.stockSettings.sideKey3Short) {
                         ForEach(0..<K10StockSettings.sideKeyNames.count, id: \.self) { i in
-                            Text(K10StockSettings.sideKeyNames[i]).tag(i)
+                            Text(LocalizedStringKey(K10StockSettings.sideKeyNames[i])).tag(i)
                         }
                     }
                     Picker("Side Key 3 Long (1-14)", selection: $store.stockSettings.sideKey3Long) {
                         ForEach(0..<K10StockSettings.sideKeyNames.count, id: \.self) { i in
-                            Text(K10StockSettings.sideKeyNames[i]).tag(i)
+                            Text(LocalizedStringKey(K10StockSettings.sideKeyNames[i])).tag(i)
                         }
                     }
 
@@ -221,12 +221,10 @@ struct SettingsTabView: View {
                         Stepper(L10n.fmt("VOX Sensitivity: %d", store.stockSettings.voxLevel + 1), value: $store.stockSettings.voxLevel, in: 0...9)
                     }
                     Toggle("Dual Watch (3-2 TDR)", isOn: $store.stockSettings.dualWatch)
-                    Stepper(L10n.fmt("DW Lock (3-3): %ds", store.stockSettings.dwLockSec), value: $store.stockSettings.dwLockSec, in: 0...10)
                     Picker("Main Band", selection: $store.stockSettings.mainVfoB) {
                         Text("VFO A").tag(false)
                         Text("VFO B").tag(true)
                     }
-                    Toggle("Cross-Band", isOn: $store.stockSettings.crossBand)
                     Stepper(L10n.fmt("TX Timeout (3-4 TOT): %d min", store.stockSettings.txTotMinutes), value: $store.stockSettings.txTotMinutes, in: 0...10)
                     Toggle("Tail Eliminate (3-5 STE)", isOn: $store.stockSettings.tailEliminate)
                     Stepper(L10n.fmt("Repeater Tone (3-6 RP-STE): %d", store.stockSettings.rpSte), value: $store.stockSettings.rpSte, in: 0...10)
@@ -275,7 +273,6 @@ struct SettingsTabView: View {
 
                 // 6. 原厂完整 APRS 设置 (Manual Menu 9: APRS, 0x01E000)
                 Section("APRS Settings (Menu 9)") {
-                    Toggle("Enable APRS", isOn: $store.aprsConfig.enabled)
                     Stepper(L10n.fmt("Min TX Interval (9-1): %ds", store.aprsConfig.posInterSec), value: $store.aprsConfig.posInterSec, in: 0...60)
                     Stepper(store.aprsConfig.beaconIntervalSec == 0 ? "Auto Beacon (9-2): Off" : L10n.fmt("Auto Beacon (9-2): %ds", store.aprsConfig.beaconIntervalSec),
                             value: $store.aprsConfig.beaconIntervalSec, in: 0...7200, step: 60)
@@ -293,7 +290,7 @@ struct SettingsTabView: View {
                         ForEach(K10Bandwidth.allCases) { b in Text(LocalizedStringKey(b.label)).tag(b) }
                     }
                     Picker("Fixed CH TX Power (9-11)", selection: $store.aprsConfig.fixedChTxPower) {
-                        ForEach(K10TxPower.allCases) { p in Text(p.label).tag(p) }
+                        ForEach(K10TxPower.allCases) { p in Text(LocalizedStringKey(p.label)).tag(p) }
                     }
                     Stepper(L10n.fmt("Pre-Carrier Time (9-12): %dms", store.aprsConfig.preTimeMs), value: $store.aprsConfig.preTimeMs, in: 30...990, step: 10)
                     HStack {

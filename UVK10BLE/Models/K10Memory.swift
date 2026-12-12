@@ -230,9 +230,7 @@ struct K10Channel: Identifiable, Equatable, Codable {
         out[0x17] = stepIndex
 
         // 0x18..0x27 名称（16 字节零填充）
-        var nameBytes = Array(name.prefix(16).utf8)
-        while nameBytes.count < 16 { nameBytes.append(0) }
-        out.replaceSubrange(0x18..<0x28, with: nameBytes)
+        out.replaceSubrange(0x18..<0x28, with: name.k10Field(maxBytes: 16, size: 16))
 
         // 0x28 RX CTCSS (u32 LE), 0x2C TX CTCSS (u32 LE)
         var rct = UInt32(rxCtcssTenths).littleEndian
@@ -462,13 +460,8 @@ struct K10StockSettings: Equatable, Codable {
         var cw = UInt16(clamping: cwPitchHz).littleEndian
         withUnsafeBytes(of: &cw) { out.replaceSubrange(0x32..<0x34, with: $0) }
 
-        var wBytes = Array(welcomeText.prefix(15).utf8)
-        while wBytes.count < 16 { wBytes.append(0) }
-        out.replaceSubrange(0xF8..<0x108, with: wBytes)
-
-        var bBytes = Array(bleName.prefix(15).utf8)
-        while bBytes.count < 16 { bBytes.append(0) }
-        out.replaceSubrange(0x118..<0x128, with: bBytes)
+        out.replaceSubrange(0xF8..<0x108, with: welcomeText.k10Field(maxBytes: 15, size: 16))
+        out.replaceSubrange(0x118..<0x128, with: bleName.k10Field(maxBytes: 15, size: 16))
         return out
     }
 }
@@ -565,6 +558,9 @@ struct K10AprsConfig: Equatable, Codable {
         var out = rawBytes.count == K10MemoryMap.aprsConfigSize
             ? rawBytes
             : Data(repeating: 0, count: K10MemoryMap.aprsConfigSize)
+        if out.allSatisfy({ $0 == 0xFF }) {        // never read from the radio: no 0xFF in unmapped bytes
+            out = Data(repeating: 0, count: K10MemoryMap.aprsConfigSize)
+        }
 
         out[0x03] = UInt8(clamping: min(60, posInterSec))
         out[0x04] = smsAckId ? 1 : 0
@@ -594,22 +590,30 @@ struct K10AprsConfig: Equatable, Codable {
         out[0x25] = smsAutoReply ? 1 : 0
         out[0x26] = UInt8(clamping: min(60, smsReplyDelaySec))
 
-        var callBytes = Array(callsign.uppercased().prefix(7).utf8)
-        while callBytes.count < 8 { callBytes.append(0) }
-        out.replaceSubrange(0x28..<0x30, with: callBytes)
+        out.replaceSubrange(0x28..<0x30, with: callsign.uppercased().k10Field(maxBytes: 7, size: 8))
+        out.replaceSubrange(0x30..<0x38, with: tocallCallsign.uppercased().k10Field(maxBytes: 7, size: 8))
+        out.replaceSubrange(0x38..<0x70, with: path.uppercased().k10Field(maxBytes: 55, size: 56))
+        out.replaceSubrange(0x70..<0xA8, with: comment.k10Field(maxBytes: 55, size: 56))
 
-        var tocallBytes = Array(tocallCallsign.uppercased().prefix(7).utf8)
-        while tocallBytes.count < 8 { tocallBytes.append(0) }
-        out.replaceSubrange(0x30..<0x38, with: tocallBytes)
+        return out
+    }
+}
 
-        var pathBytes = Array(path.uppercased().prefix(55).utf8)
-        while pathBytes.count < 56 { pathBytes.append(0) }
-        out.replaceSubrange(0x38..<0x70, with: pathBytes)
+// MARK: - Fixed-size text fields
 
-        var cmntBytes = Array(comment.prefix(55).utf8)
-        while cmntBytes.count < 56 { cmntBytes.append(0) }
-        out.replaceSubrange(0x70..<0xA8, with: cmntBytes)
-
+extension String {
+    /// UTF-8 bytes of the string cut to at most `maxBytes` without splitting a
+    /// character (a CJK character is 3 bytes), zero-padded to exactly `size`
+    /// bytes: a record field never grows past its slot.
+    func k10Field(maxBytes: Int, size: Int) -> [UInt8] {
+        var out: [UInt8] = []
+        out.reserveCapacity(size)
+        for ch in self {
+            let b = Array(String(ch).utf8)
+            if out.count + b.count > min(maxBytes, size) { break }
+            out += b
+        }
+        out += [UInt8](repeating: 0, count: size - out.count)
         return out
     }
 }

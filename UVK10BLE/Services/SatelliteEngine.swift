@@ -446,8 +446,11 @@ enum SatelliteEngine {
         guard let url = URL(string: "https://celestrak.org/NORAD/elements/gp.php?GROUP=amateur&FORMAT=tle") else {
             return catalog
         }
-        let (data, _) = try await URLSession.shared.data(from: url)
-        guard let text = String(data: data, encoding: .utf8) else { return catalog }
+        let (data, response) = try await URLSession.shared.data(from: url)
+        if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+            throw URLError(.badServerResponse)       // rate limited or an error page
+        }
+        guard let text = String(data: data, encoding: .utf8) else { throw URLError(.cannotDecodeContentData) }
         let lines = text.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
 
         var byId: [Int: (String, String)] = [:]
@@ -462,6 +465,11 @@ enum SatelliteEngine {
             }
         }
 
+        // Nothing usable (an HTML page, an empty answer, none of our satellites):
+        // fail instead of reporting an update.
+        guard catalog.contains(where: { byId[$0.noradId] != nil }) else {
+            throw URLError(.cannotParseResponse)
+        }
         return catalog.map { sat in
             var copy = sat
             if let (l1, l2) = byId[sat.noradId] {

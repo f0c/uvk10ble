@@ -73,6 +73,8 @@ enum K10Protocol {
     /// 流式接收缓冲区（使用 [UInt8] 保证 startIndex 恒为 0，彻底杜绝 Data.removeFirst 切片越界闪退）
     final class StreamParser {
         private var buffer: [UInt8] = []
+        /// Frames dropped for a bad CRC-16 since the parser was created.
+        private(set) var crcErrors: UInt32 = 0
 
         func reset() { buffer.removeAll(keepingCapacity: true) }
 
@@ -105,6 +107,12 @@ enum K10Protocol {
                 }
 
                 let payload = Data(buffer[4..<(4 + payloadLen)])
+                let crc = UInt16(buffer[4 + payloadLen]) | (UInt16(buffer[5 + payloadLen]) << 8)
+                if crc != K10Protocol.crc16_8408(payload) {
+                    crcErrors &+= 1                 // damaged or a false header: resync after it
+                    buffer.removeFirst(2)
+                    continue
+                }
                 buffer.removeFirst(totalLen)
 
                 let cmd = payload.readUInt16LE(at: 0)

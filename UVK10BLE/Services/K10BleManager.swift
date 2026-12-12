@@ -437,6 +437,24 @@ final class K10BleManager: NSObject, ObservableObject {
         log("Sent reboot command (0x05DD)")
     }
 
+    /// One attempt of a retried command: nil for a timeout or a bad reply
+    /// (try again), but a lost link or a cancelled task ends the transfer.
+    private func retryable(_ op: () async throws -> K10Protocol.DecodedFrame) async throws -> K10Protocol.DecodedFrame? {
+        try Task.checkCancellation()
+        do {
+            return try await op()
+        } catch let e as K10BleError {
+            switch e {
+            case .timeout, .radioRejected: return nil
+            default: throw e                     // link lost, no characteristics, Bluetooth off
+            }
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            return nil
+        }
+    }
+
     func readFlash(address: UInt32, length: Int, progress: ((Double) -> Void)? = nil) async throws -> Data {
         var result = Data(capacity: length)
         var offset = 0
@@ -447,7 +465,7 @@ final class K10BleManager: NSObject, ObservableObject {
 
             var block: Data?
             for _ in 0..<3 {
-                if let rep = try? await sendCommand(req, expectReply: K10Protocol.repReadFlash, timeoutSeconds: 2.5),
+                if let rep = try await retryable({ try await self.sendCommand(req, expectReply: K10Protocol.repReadFlash, timeoutSeconds: 2.5) }),
                    rep.body.count >= 8 + chunk,
                    rep.body.readUInt32LE(at: 0) == addr {
                     block = rep.body.subdata(in: 8..<(8 + chunk))
@@ -465,9 +483,18 @@ final class K10BleManager: NSObject, ObservableObject {
     }
 
     func writeFlash(address: UInt32, data: Data, progress: ((Double) -> Void)? = nil) async throws {
-        let end = address + UInt32(data.count)
-        // 严格保护校准区 (0x020000)、Si4732 补丁 (0x0A0000) 与设备信息 (0x1FF000)
-        if (address < 0x021000 && end > 0x020000) || (address < 0x0A6000 && end > 0x0A0000) || end > K10Protocol.maxFlashAddr {
+        // Only the regions the app edits may be written: channels, their band
+        // attributes, the system settings and the APRS settings. Everything
+        // else (VFO state, calibration, APRS log, Si4732 patch, device info)
+        // is refused, whatever the caller.
+        let start = Int(address), end = Int(address) + data.count
+        let writable: [Range<Int>] = [
+            Int(K10MemoryMap.channelsBase)..<Int(K10MemoryMap.channelsBase) + K10MemoryMap.maxChannels * K10MemoryMap.channelRecordSize,
+            Int(K10MemoryMap.channelAttrBase)..<Int(K10MemoryMap.channelAttrBase) + K10MemoryMap.maxChannels,
+            Int(K10MemoryMap.settingsBase)..<Int(K10MemoryMap.settingsBase) + K10MemoryMap.settingsSize,
+            Int(K10MemoryMap.aprsConfigBase)..<Int(K10MemoryMap.aprsConfigBase) + K10MemoryMap.aprsConfigSize,
+        ]
+        guard !data.isEmpty, writable.contains(where: { $0.lowerBound <= start && end <= $0.upperBound }) else {
             throw K10BleError.protectedRegion(address)
         }
 
@@ -480,7 +507,7 @@ final class K10BleManager: NSObject, ObservableObject {
 
             var ok = false
             for _ in 0..<3 {
-                if let rep = try? await sendCommand(req, expectReply: K10Protocol.repWriteFlash, timeoutSeconds: 3.0),
+                if let rep = try await retryable({ try await self.sendCommand(req, expectReply: K10Protocol.repWriteFlash, timeoutSeconds: 3.0) }),
                    rep.body.count >= 4,
                    rep.body.readUInt32LE(at: 0) == addr {
                     ok = true
@@ -689,7 +716,10 @@ extension K10BleManager: CBCentralManagerDelegate, CBPeripheralDelegate {
 
     nonisolated func peripheral(_ peripheral: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic, error: Error?) {
         guard error == nil, let data = characteristic.value, !data.isEmpty else { return }
-        Task { @MainActor in
+        // The central runs on the main queue: handle each notification right
+        // here, in arrival order (a Task per chunk may reorder the fragments
+        // of one frame before the parser sees them).
+        MainActor.assumeIsolated {
             self.rxByteCount += data.count
             let frames = self.parser.append(data)
             if frames.isEmpty, self.pendingWaiter != nil {

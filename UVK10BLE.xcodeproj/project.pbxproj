@@ -22,6 +22,7 @@
 		A1000001000000000000000D /* ChannelsTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000001000000000000000D /* ChannelsTabView.swift */; };
 		A1000001000000000000000E /* SettingsTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000001000000000000000E /* SettingsTabView.swift */; };
 		A1000001000000000000000F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B1000001000000000000000F /* Assets.xcassets */; };
+		A1000001000000000000009A /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B1000001000000000000009A /* PrivacyInfo.xcprivacy */; };
 		A10000010000000000000011 /* AprsIsClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000011 /* AprsIsClient.swift */; };
 		A10000010000000000000012 /* SatelliteDoppler.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000012 /* SatelliteDoppler.swift */; };
 		A10000010000000000000013 /* K10BackupDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000013 /* K10BackupDocument.swift */; };
@@ -52,6 +53,7 @@
 		B1000001000000000000000D /* ChannelsTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChannelsTabView.swift; sourceTree = "<group>"; };
 		B1000001000000000000000E /* SettingsTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTabView.swift; sourceTree = "<group>"; };
 		B1000001000000000000000F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B1000001000000000000009A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		B10000010000000000000010 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		B10000010000000000000011 /* AprsIsClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AprsIsClient.swift; sourceTree = "<group>"; };
 		B10000010000000000000012 /* SatelliteDoppler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SatelliteDoppler.swift; sourceTree = "<group>"; };
@@ -99,6 +101,7 @@
 				D10000010000000000000004 /* Services */,
 				D10000010000000000000005 /* Views */,
 				B1000001000000000000000F /* Assets.xcassets */,
+				B1000001000000000000009A /* PrivacyInfo.xcprivacy */,
 				A10000010000000000000092 /* aprs-symbols-alternate.png */,
 				A10000010000000000000091 /* aprs-symbols-primary.png */,
 				D20000010000000000000001 /* Localizable.strings */,
@@ -214,6 +217,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A1000001000000000000000F /* Assets.xcassets in Resources */,
+				A1000001000000000000009A /* PrivacyInfo.xcprivacy in Resources */,
 				A10000020000000000000092 /* aprs-symbols-alternate.png in Resources */,
 				A10000020000000000000091 /* aprs-symbols-primary.png in Resources */,
 				A10000010000000000000016 /* Localizable.strings in Resources */,
@@ -391,7 +395,7 @@
 				INFOPLIST_FILE = UVK10BLE/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "UV-K10 Pro";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -416,7 +420,7 @@
 				INFOPLIST_FILE = UVK10BLE/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "UV-K10 Pro";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

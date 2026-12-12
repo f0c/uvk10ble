@@ -102,7 +102,10 @@ private enum AprsPinImageCache {
     private static var cache: [String: UIImage] = [:]
 
     static func pinImage(for st: MapStationAnnotation) -> UIImage {
-        let key = "\(st.symbolTable ?? "/")|\(st.symbolCode ?? ".")|\(st.callsign)|\(st.isRF ? 1 : 0)"
+        // The pin is drawn with dynamic colours (label, systemBackground): one
+        // image per light / dark appearance.
+        let style = UITraitCollection.current.userInterfaceStyle.rawValue
+        let key = "\(st.symbolTable ?? "/")|\(st.symbolCode ?? ".")|\(st.callsign)|\(st.isRF ? 1 : 0)|\(style)"
         if let cached = cache[key] { return cached }
 
         let iconSize: CGFloat = 28

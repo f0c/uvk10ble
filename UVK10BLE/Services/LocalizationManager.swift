@@ -73,11 +73,20 @@ final class LocalizationManager: ObservableObject {
         return Locale(identifier: language.rawValue)
     }
 
+    /// The .lproj bundle per language, built once: every localized string goes
+    /// through here (the Bundle.main hook too).
+    nonisolated(unsafe) private static var bundleCache: [String: Bundle] = [:]
+    nonisolated private static let bundleLock = NSLock()
+
     nonisolated static var overrideBundle: Bundle? {
         let saved = UserDefaults.standard.string(forKey: key) ?? AppLanguage.en.rawValue
         guard saved != AppLanguage.system.rawValue else { return nil }
+        bundleLock.lock()
+        defer { bundleLock.unlock() }
+        if let b = bundleCache[saved] { return b }
         if let path = Bundle.main.path(forResource: saved, ofType: "lproj"),
            let bundle = Bundle(path: path) {
+            bundleCache[saved] = bundle
             return bundle
         }
         return nil

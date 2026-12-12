@@ -183,6 +183,9 @@ private struct AprsNativeMapView: UIViewRepresentable {
     @Binding var centerRequest: CLLocationCoordinate2D?
     @Binding var currentMapCenter: CLLocationCoordinate2D
     var onSelect: (MapStationAnnotation?) -> Void
+    /// Read so that a light / dark switch calls updateUIView: the pins on
+    /// screen are redrawn in the new appearance.
+    @Environment(\.colorScheme) private var colorScheme
 
     func makeCoordinator() -> Coordinator {
         Coordinator(parent: self)
@@ -225,12 +228,24 @@ private struct AprsNativeMapView: UIViewRepresentable {
     final class Coordinator: NSObject, MKMapViewDelegate {
         var parent: AprsNativeMapView
         private var existing: [String: AprsStationMKAnnotation] = [:]
+        private var lastStyle: UIUserInterfaceStyle?
 
         init(parent: AprsNativeMapView) {
             self.parent = parent
         }
 
         func syncAnnotations(on map: MKMapView, stations: [MapStationAnnotation]) {
+            // Pins are drawn with dynamic colours: in the map's appearance, and
+            // all redrawn when it changes (light / dark).
+            map.traitCollection.performAsCurrent {
+                syncAnnotationsNow(on: map, stations: stations)
+            }
+        }
+
+        private func syncAnnotationsNow(on map: MKMapView, stations: [MapStationAnnotation]) {
+            let style = map.traitCollection.userInterfaceStyle
+            let restyle = lastStyle != nil && lastStyle != style
+            lastStyle = style
             var incoming: [String: MapStationAnnotation] = [:]
             incoming.reserveCapacity(stations.count)
             for st in stations { incoming[st.id] = st }
@@ -258,7 +273,7 @@ private struct AprsNativeMapView: UIViewRepresentable {
                             ann.coordinate = st.mapCoordinate
                         }
                     }
-                    if visualChanged, let view = map.view(for: ann) {
+                    if visualChanged || restyle, let view = map.view(for: ann) {
                         let img = AprsPinImageCache.pinImage(for: st)
                         view.image = img
                         view.bounds.size = img.size
